@@ -1,11 +1,13 @@
 // Token Launch Radar — entry program (Node 22, standard library only).
 //
 // Reads the sealed snapshot from /input/snapshot.json (or --input <file|dir>), prices every
-// pre-token protocol with the peer-multiple model in lib/model.ts, writes the ranked board to
-// /output/board.json, writes the dashboard's data to /output/data.js, copies this repository's
-// dashboard/ and screenshots/ into /output, and finally writes /output/dossier.json with the
-// vendored make.fun library — the dossier is written last because the scorer rebuilds it from
-// the same /output and compares bytes.
+// pre-token protocol with the fitted model in lib/model.ts (value if a token launches,
+// fitted on the priced peers with every term tested held-out twice, times token odds
+// fitted on the peers' record), writes the ranked board to /output/board.json, writes the
+// dashboard's data to /output/data.js, copies this repository's dashboard/ and screenshots/
+// into /output, and finally writes /output/dossier.json with the vendored make.fun
+// library — the dossier is written last because the scorer rebuilds it from the same
+// /output and compares bytes.
 //
 // Outside the grader's container, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts --input ../input/snapshot.json
@@ -82,6 +84,7 @@ for (const name of shots) {
 writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: TEXT_MAX_BYTES, screenshots: SCREENSHOT_CAPS, dashboard: { max_files: 400, max_bytes: 4_194_304 } }));
 
 process.stdout.write(
-  `token radar (${MODEL_VERSION}): ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live_size} live set aside)\n` +
+  `token radar (${MODEL_VERSION}): ${snapshot.protocols.length} protocols, ${snapshot.watchlist.length} on the watchlist, ${board.length} rows scored (${radar.early_size} early, ${radar.live.length} priced peers shown)\n` +
+    `token radar: value fit on ${radar.value.peers} peers (leave-one-out x${radar.value.loo_miss}, walk-forward x${radar.value.wf_miss}), odds on ${radar.odds.peers} peers (Brier ${radar.odds.tenfold_brier} ten-fold, ${radar.odds.wf_brier} walk-forward)\n` +
     `token radar: wrote ${join(out, 'board.json')}, ${join(out, 'data.js')}, ${join(out, 'dashboard')}, ${join(out, 'screenshots')} (${shots.length} images) and ${join(out, 'dossier.json')}\n`,
 );
